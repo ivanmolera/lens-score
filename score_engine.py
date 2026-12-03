@@ -65,7 +65,14 @@ def border_lines(gray, scale):
 
 
 def measure(x, y, residual, center, threshold, inner, outer):
+    """Measure one connected region, returning its shape and score or None.
+
+    x and y hold the region's pixel coordinates. center is the estimated
+    object center, threshold is the residual cutoff, and inner and outer
+    bound the allowed median distance from the center, in pixels.
+    """
     h, w = residual.shape
+    # Reject regions close to the image edge or covering more than 8% of it.
     if min(x.min(), y.min(), w - 1 - x.max(), h - 1 - y.max()) <= 1 or len(x) > 0.08 * h * w:
         return None
     points = np.column_stack((x, y)).astype(np.float64)
@@ -76,20 +83,26 @@ def measure(x, y, residual, center, threshold, inner, outer):
     if not inner <= radius <= outer:
         return None
 
-    # Measure tangential alignment, elongation, angular support and contrast.
+    # The covariance gives the major axis and variances along and across it.
     eig, vectors = np.linalg.eigh(np.cov(points - centroid, rowvar=False))
     eig = np.maximum(eig, 1e-6)
     elongation = float(np.sqrt(eig.max() / eig.min()))
     radial = centroid - center
     centroid_radius = float(np.linalg.norm(radial))
+    # Compare the major axis with the tangent at the centroid, ignoring sign.
     tangent = np.array([-radial[1], radial[0]]) / max(centroid_radius, 1e-6)
     alignment = float(abs(np.dot(vectors[:, np.argmax(eig)], tangent)))
+
+    # Measure radial scatter relative to the mean and residual flux relative to the cutoff.
     radii = np.linalg.norm(offsets, axis=1)
     cv = float(np.std(radii) / max(float(np.mean(radii)), 1e-6))
     strength = float(np.mean(residual[y, x]) / max(threshold, 0.01))
+
+    # Angular span excludes the largest gap between successive pixel angles.
     angles = np.mod(np.arctan2(dy, dx), 2 * np.pi)
     ordered = np.sort(angles)
     span = float(np.degrees(2 * np.pi - np.diff(np.r_[ordered, ordered[0] + 2 * np.pi]).max()))
+    # Count occupied 10-degree bins and the longest run, allowing wraparound at zero.
     occupied = np.bincount((angles * 36 / (2 * np.pi)).astype(int) % 36, minlength=36) > 0
     run = longest = 0
     for present in np.tile(occupied, 2):
@@ -97,20 +110,25 @@ def measure(x, y, residual, center, threshold, inner, outer):
         longest = max(run, longest)
     covered, contiguous = int(occupied.sum()), min(longest, 36)
 
-    # Apply the arc, ring and other-region gates.
+    # Scale the five arc features to [0, 1] before combining them with the arc weights.
     coherence, contrast = unit(1 - cv / 0.30), unit((strength - 1) / 2)
     features = (unit((alignment - 0.45) / 0.55), unit((elongation - 1) / 2.5),
                 unit((span - 8) / 52), coherence, contrast)
     arc_score = sum(f * weight for f, weight in zip(features, ARC_WEIGHTS))
+    # A curved region can have a centroid inside the inner radius even when its pixels lie farther out.
     accepted = inner <= centroid_radius <= outer and alignment >= 0.55 and elongation >= 1.25 and span >= 10 and cv <= 0.35
     recovered = (centroid_radius < inner and covered >= 6 and contiguous >= 5 and len(x) >= 12
                  and cv <= 0.18 and strength >= 1.25 and alignment >= 0.75 and elongation >= 1.25)
     arc_allowed = recovered or (accepted and (covered < 6 or cv <= 0.18))
+    # The arc-like label requires stronger geometric and contrast evidence.
     arc_like = arc_allowed and contiguous >= 4 and span >= 30 and alignment >= 0.75 and cv <= 0.18 and strength >= 1.15
+
+    # Ring scoring uses angular coverage and continuity instead of axis alignment.
     ring_score = None
     if len(x) >= 24 and radius >= 1.12 * inner and covered >= 20 and contiguous >= 14 and cv <= 0.18 and strength >= 1.25:
         ring_score = sum((0.35 * unit(covered / (0.80 * 36)), 0.30 * coherence,
                           0.20 * contrast, 0.15 * unit(contiguous / (0.75 * 36))))
+    # Prefer the ring score if the arc label is ineligible or the ring scores higher.
     if ring_score is not None and (not arc_like or ring_score > arc_score):
         shape, score = "Ring-like", ring_score
     elif arc_allowed:
