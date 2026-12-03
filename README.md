@@ -1,10 +1,7 @@
 # ESCOPE: score a JPEG or FITS cutout
 
-This standalone command-line tool applies the **visual scoring algorithm** from ESCOPE
-v0.1.38 (`curve-aware-visual-evidence-4`). Scoring requires no Streamlit app,
-catalogue or internet connection. For JPEG input, use the Euclid Q1 VIS-only
-morphology images where possible, as ESCOPE does. The score is not a lensing
-probability.
+This tool applies the **visual scoring algorithm** from ESCOPE v0.1.38
+(`curve-aware-visual-evidence-4`). The score is not a lensing probability.
 
 ## Usage
 
@@ -35,37 +32,6 @@ The script follows the catalogue's
 and a vertical flip to match the JPEG orientation. It passes the resulting
 image to the same detector without JPEG compression. It neither resamples
 the image nor fits a lens model to the FITS flux.
-
-## Download a FITS by object ID
-
-```bash
-python download_fits.py -535621262280129063 --size-arcsec 16 --out ring.fits
-python score_cutout.py ring.fits --out ring_score
-```
-
-The downloader resolves the exact object ID in the public
-[Euclid Q1 MER catalogue](https://irsa.ipac.caltech.edu/data/Euclid/docs/overview_q1.html),
-locates the VIS science mosaic in the
-[public Q1 mirror](https://registry.opendata.aws/euclid-q1/) and requests only
-the cutout from [IRSA IBE](https://irsa.ipac.caltech.edu/ibe/cutouts.html).
-It requires internet access but no account or API key. It supports Q1 object
-IDs, including negative IDs, not DR1 IDs.
-
-The default side length is 16 arcsec. Without `--out`, the file is named
-`euclid_q1_<object_id>_vis.fits`. Existing files are not overwritten. The
-download is centered on the catalogue coordinates; its footprint does not
-necessarily match that of a published morphology JPEG.
-
-You can also call the downloader from Python or a notebook:
-
-```python
-from download_fits import download_fits
-
-path, ra_deg, dec_deg, tile_id = download_fits(-535621262280129063, "ring.fits", size_arcsec=16)
-```
-
-To validate a local FITS without making a network request, call
-`validate_fits(path.read_bytes(), ra_deg, dec_deg)` from the same module.
 
 ## Outputs
 
@@ -121,3 +87,34 @@ and the [MER catalogue](https://doi.org/10.26131/IRSA602).
 The `score_jpeg()` and `score_fits()` functions in `score_cutout.py` are still
 available for Python callers. Run all offline tests with
 `python -m unittest discover -s tests`.
+
+## Download a FITS by object ID
+
+```bash
+python download_fits.py -535621262280129063 --size-arcsec 16 --out ring.fits
+python score_cutout.py ring.fits --out ring_score
+```
+
+The downloader resolves the exact object ID in the public
+[Euclid Q1 MER catalogue](https://irsa.ipac.caltech.edu/data/Euclid/docs/overview_q1.html),
+locates the VIS science mosaic in the
+[public Q1 mirror](https://registry.opendata.aws/euclid-q1/) and requests only
+the cutout from [IRSA IBE](https://irsa.ipac.caltech.edu/ibe/cutouts.html).
+It requires internet access but no account or API key. It supports Q1 object
+IDs, including negative IDs, not DR1 IDs.
+
+The default side length is 16 arcsec. Without `--out`, the file is named
+`euclid_q1_<object_id>_vis.fits`. Existing files are not overwritten. The
+download is centered on the catalogue coordinates; its footprint does not
+necessarily match that of a published morphology JPEG.
+
+You can also call the downloader from Python or a notebook:
+
+```python
+from download_fits import download_fits
+
+path, ra_deg, dec_deg, tile_id = download_fits(-535621262280129063, "ring.fits", size_arcsec=16)
+```
+
+To validate a local FITS without making a network request, call
+`validate_fits(path.read_bytes(), ra_deg, dec_deg)` from the same module.
