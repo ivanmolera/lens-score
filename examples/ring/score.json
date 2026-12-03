@@ -1,0 +1,37 @@
+{
+  "version": "curve-aware-visual-evidence-4",
+  "score": 74.705301729735,
+  "status": "exploratory_visual_only",
+  "center": [
+    51.72559722088723,
+    49.847514288476674
+  ],
+  "score_basis": "single_curve",
+  "residual_threshold": 0.07615168177582744,
+  "pair_agreement": 0.0,
+  "radial_reference_radius_px": 10.507884727908394,
+  "radial_excluded_count": 2,
+  "artifact_lines": [],
+  "regions": [
+    {
+      "shape": "Ring-like",
+      "centroid_x": 46.024193548387096,
+      "centroid_y": 48.395161290322584,
+      "radius_px": 10.507884727908394,
+      "angular_span_deg": 294.55635046334385,
+      "angular_coverage_deg": 310.0,
+      "contiguous_coverage_deg": 310.0,
+      "tangential_alignment": 0.9811940518577358,
+      "elongation": 1.2437883484035281,
+      "radial_cv": 0.1022897526921304,
+      "contrast_ratio": 1.8866134984723564,
+      "component_score": 0.7863715971551052,
+      "region_contribution_points": 74.705301729735
+    }
+  ],
+  "contributions": {
+    "best_region": 74.705301729735,
+    "second_region": 0.0,
+    "multi_region_geometry": 0.0
+  }
+}

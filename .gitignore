@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.env
+.env.*
+*.zip
+/*_score/
+/test-*/
+/*.fit
+/*.fits
+/*.fts
+/*.fits.gz
+/*.fits.fz

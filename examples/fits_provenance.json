@@ -1,0 +1,108 @@
+[
+  {
+    "example": "arc",
+    "object_id": "-636381546474267847",
+    "tile_index": "102021988",
+    "ra_deg": 63.63815462617454,
+    "dec_deg": -47.42678472523166,
+    "archive_url": "https://irsa.ipac.caltech.edu/ibe/data/euclid/q1/MER/102021988/VIS/EUC_MER_BGSUB-MOSAIC-VIS_TILE102021988-7066E0_20241018T195210.537588Z_00.00.fits?center=63.63815462617454,-47.42678472523166deg&size=6arcsec&gzip=false",
+    "fits_file": "arc.fits",
+    "jpeg_file": "arc.jpg",
+    "slice_yx_zero_based": [
+      [
+        6,
+        55
+      ],
+      [
+        6,
+        55
+      ]
+    ],
+    "pixel_shape_yx": [
+      49,
+      49
+    ],
+    "preview_pearson_r": 0.9998540744707793,
+    "reencoded_jpeg_pixels_equal": true,
+    "jpeg_score": 70.3035190572766,
+    "fits_score": 70.87282293821814,
+    "jpeg_artifact_segments": 0,
+    "fits_artifact_segments": 0,
+    "jpeg_region_shapes": [
+      "Arc-like",
+      "Arc-like"
+    ],
+    "fits_region_shapes": [
+      "Arc-like",
+      "Arc-like"
+    ]
+  },
+  {
+    "example": "ring",
+    "object_id": "-535621262280129063",
+    "tile_index": "102044186",
+    "ra_deg": 53.56212625889032,
+    "dec_deg": -28.01290638406208,
+    "archive_url": "https://irsa.ipac.caltech.edu/ibe/data/euclid/q1/MER/102044186/VIS/EUC_MER_BGSUB-MOSAIC-VIS_TILE102044186-FF09A5_20241021T034438.364678Z_00.00.fits?center=53.56212625889032,-28.01290638406208deg&size=12arcsec&gzip=false",
+    "fits_file": "ring.fits",
+    "jpeg_file": "ring.jpg",
+    "slice_yx_zero_based": [
+      [
+        10,
+        111
+      ],
+      [
+        9,
+        111
+      ]
+    ],
+    "pixel_shape_yx": [
+      101,
+      102
+    ],
+    "preview_pearson_r": 0.9998290380427483,
+    "reencoded_jpeg_pixels_equal": true,
+    "jpeg_score": 74.705301729735,
+    "fits_score": 74.608033975943,
+    "jpeg_artifact_segments": 0,
+    "fits_artifact_segments": 0,
+    "jpeg_region_shapes": [
+      "Ring-like"
+    ],
+    "fits_region_shapes": [
+      "Ring-like"
+    ]
+  },
+  {
+    "example": "border-line",
+    "object_id": "-584626836513332298",
+    "tile_index": "102018212",
+    "ra_deg": 58.46268362523273,
+    "dec_deg": -51.33322982083816,
+    "archive_url": "https://irsa.ipac.caltech.edu/ibe/data/euclid/q1/MER/102018212/VIS/EUC_MER_BGSUB-MOSAIC-VIS_TILE102018212-2D6DD0_20241018T201846.882686Z_00.00.fits?center=58.46268362523273,-51.33322982083816deg&size=19arcsec&gzip=false",
+    "fits_file": "border-line.fits",
+    "jpeg_file": "border-line.jpg",
+    "slice_yx_zero_based": [
+      [
+        12,
+        178
+      ],
+      [
+        11,
+        178
+      ]
+    ],
+    "pixel_shape_yx": [
+      166,
+      167
+    ],
+    "preview_pearson_r": 0.9998658191341037,
+    "reencoded_jpeg_pixels_equal": false,
+    "jpeg_score": 0.0,
+    "fits_score": 0.0,
+    "jpeg_artifact_segments": 2,
+    "fits_artifact_segments": 1,
+    "jpeg_region_shapes": [],
+    "fits_region_shapes": []
+  }
+]

@@ -1,0 +1,52 @@
+{
+  "version": "curve-aware-visual-evidence-4",
+  "score": 70.3035190572766,
+  "status": "exploratory_visual_only",
+  "center": [
+    23.853176040106387,
+    22.358662488798227
+  ],
+  "score_basis": "single_curve",
+  "residual_threshold": 0.08606989429728978,
+  "pair_agreement": 0.0,
+  "radial_reference_radius_px": 4.858682105883246,
+  "radial_excluded_count": 1,
+  "artifact_lines": [],
+  "regions": [
+    {
+      "shape": "Arc-like",
+      "centroid_x": 27.257142857142856,
+      "centroid_y": 28.97142857142857,
+      "radius_px": 8.777460029271325,
+      "angular_span_deg": 107.82955306684386,
+      "angular_coverage_deg": 120.0,
+      "contiguous_coverage_deg": 120.0,
+      "tangential_alignment": 0.9924906804947059,
+      "elongation": 3.5278446601098743,
+      "radial_cv": 0.16525394736262183,
+      "contrast_ratio": 2.198551720888973,
+      "component_score": 0.7400370427081748,
+      "region_contribution_points": 70.3035190572766
+    },
+    {
+      "shape": "Arc-like",
+      "centroid_x": 23.692307692307693,
+      "centroid_y": 18.0,
+      "radius_px": 4.858682105883246,
+      "angular_span_deg": 101.66268949910186,
+      "angular_coverage_deg": 110.0,
+      "contiguous_coverage_deg": 110.0,
+      "tangential_alignment": 0.9964572622422404,
+      "elongation": 2.8967469931565706,
+      "radial_cv": 0.10757621755186315,
+      "contrast_ratio": 1.4078404125192587,
+      "component_score": 0.6046082647813591,
+      "region_contribution_points": 0.0
+    }
+  ],
+  "contributions": {
+    "best_region": 70.3035190572766,
+    "second_region": 0.0,
+    "multi_region_geometry": 0.0
+  }
+}

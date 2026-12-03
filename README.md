@@ -1,0 +1,117 @@
+# ESCOPE: score a JPEG or FITS cutout
+
+This standalone command-line tool applies the **visual scoring algorithm** from ESCOPE
+v0.1.38 (`curve-aware-visual-evidence-4`). Scoring requires no Streamlit app,
+catalogue or internet connection. For JPEG input, use the Euclid Q1 VIS-only
+morphology images where possible, as ESCOPE does. The score is not a lensing
+probability.
+
+## Usage
+
+From this directory, using Python 3.11:
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python score_cutout.py examples/arc.jpg --out jpeg_test
+python score_cutout.py examples/arc.fits --out fits_test
+```
+
+Without `--out`, the script creates `<input_stem>_score` in the current
+directory. Use an empty or new directory for each run. A score of zero is a
+valid result; `"score": null` means the script could not calculate a score, and
+the status explains why.
+
+For FITS input, use a cutout of the VIS science image, not the weight map or
+the PSF. If the file contains several 2D images, select the appropriate HDU
+by index or extension name, for example `--hdu 1` or `--hdu SCI`. The script
+rejects FITS images with non-finite pixel values rather than filling them in
+and risking artificial structures.
+
+The script follows the catalogue's
+[VIS-only display recipe](https://github.com/mwalmsley/bulk-euclid-cutouts/blob/main/bulk_euclid/utils/morphology_utils_ou_mer.py):
+`arcsinh(100 * flux)`, clipping at the 99.85th percentile, conversion to 8 bits
+and a vertical flip to match the JPEG orientation. It passes the resulting
+image to the same detector without JPEG compression. It neither resamples
+the image nor fits a lens model to the FITS flux.
+
+## Download a FITS by object ID
+
+```bash
+python download_fits.py -535621262280129063 --size-arcsec 16 --out ring.fits
+python score_cutout.py ring.fits --out ring_score
+```
+
+The downloader resolves the exact object ID in the public
+[Euclid Q1 MER catalogue](https://irsa.ipac.caltech.edu/data/Euclid/docs/overview_q1.html),
+locates the VIS science mosaic in the
+[public Q1 mirror](https://registry.opendata.aws/euclid-q1/) and requests only
+the cutout from [IRSA IBE](https://irsa.ipac.caltech.edu/ibe/cutouts.html).
+It requires internet access but no account or API key. It supports Q1 object
+IDs, including negative IDs, not DR1 IDs.
+
+The default side length is 16 arcsec. Without `--out`, the file is named
+`euclid_q1_<object_id>_vis.fits`. Existing files are not overwritten. The
+download is centered on the catalogue coordinates; its footprint does not
+necessarily match that of a published morphology JPEG.
+
+You can also call the downloader from Python or a notebook:
+
+```python
+from download_fits import download_fits
+
+path, ra_deg, dec_deg, tile_id = download_fits(-535621262280129063, "ring.fits", size_arcsec=16)
+```
+
+To validate a local FITS without making a network request, call
+`validate_fits(path.read_bytes(), ra_deg, dec_deg)` from the same module.
+
+## Outputs
+
+| File | Contents |
+|---|---|
+| `score.json` | Score from 0 to 100, status, estimated center, region measurements and line segments in pixel coordinates. |
+| `input.png` | The 8-bit image passed to the detector, when FITS input can be prepared. |
+| `overlay.png` | Red: reported regions. Yellow: estimated center. Cyan: median radius of the first reported region. Orange: masked lines. |
+| `segmentation.png` | White: candidate pixels after thresholding, morphological closing and line masking, before region filtering. |
+| `regions.png` | White: pixels in reported regions, including regions that contribute zero points. |
+| `artifacts.png` | White: pixels excluded by the local detector for long, bright lines. This is not the catalogue-wide filter in ESCOPE. |
+
+## Examples
+
+The JPEGs come from the [Euclid Q1 visual morphology release](https://zenodo.org/records/15106473)
+(CC BY 4.0). The FITS cutouts come from the Q1 MER VIS mosaics via
+[IRSA IBE](https://irsa.ipac.caltech.edu/ibe/cutouts.html). They were cropped
+to the same pixel grid as the corresponding JPEGs, without interpolation and
+with their WCS preserved. The download URLs, coordinates and exact crop bounds
+are recorded in [fits_provenance.json](examples/fits_provenance.json).
+
+| Example | Object ID | Score (JPEG / FITS) | Detector output |
+|---|---|---:|---|
+| Arc ([JPEG](examples/arc.jpg), [FITS](examples/arc.fits)) | `-636381546474267847` | 70.30 / 70.87 | Two `Arc-like` regions in both. |
+| Ring ([JPEG](examples/ring.jpg), [FITS](examples/ring.fits)) | `-535621262280129063` | 74.71 / 74.61 | One `Ring-like` region in both. |
+| Border line ([JPEG](examples/border-line.jpg), [FITS](examples/border-line.fits)) | `-584626836513332298` | 0.00 / 0.00 | Two line segments in the JPEG and one in the FITS; no retained regions in either. |
+
+The [side-by-side comparison](jpeg_fits_comparison.png) shows the annotated
+images and masks for both formats. These labels describe the detector output;
+they do not confirm gravitational lensing.
+
+This work has made use of the Quick Release (Q1) data from the Euclid mission
+of the European Space Agency (ESA). See the [Q1 release paper](https://doi.org/10.1051/0004-6361/202554610)
+and the IRSA data records for the [MER mosaics](https://doi.org/10.26131/IRSA601)
+and the [MER catalogue](https://doi.org/10.26131/IRSA602).
+
+## Code structure
+
+`score_cutout.py` is the command-line entry point. It calls three components:
+
+- `CutoutReader.read()` prepares the pixels from a JPEG or FITS file.
+- `ScoreEngine.evaluate()` takes RGB pixels and returns the score, region
+  measurements and segmentation data without opening or writing files.
+- `DiagnosticsWriter.write()` saves the JSON, annotated image and masks.
+  Use `render()` to obtain the same diagnostics in memory.
+
+The `score_jpeg()` and `score_fits()` functions in `score_cutout.py` are still
+available for Python callers. Run all offline tests with
+`python -m unittest discover -s tests`.

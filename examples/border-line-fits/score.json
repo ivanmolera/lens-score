@@ -1,0 +1,43 @@
+{
+  "version": "curve-aware-visual-evidence-4",
+  "score": 0.0,
+  "status": "exploratory_visual_only",
+  "center": [
+    78.28604521673516,
+    84.62223335157972
+  ],
+  "score_basis": "region_pool",
+  "residual_threshold": 0.1725800023849633,
+  "pair_agreement": 0.0,
+  "radial_reference_radius_px": null,
+  "radial_excluded_count": 0,
+  "artifact_lines": [
+    [
+      70,
+      87,
+      160,
+      158
+    ]
+  ],
+  "regions": [],
+  "contributions": {
+    "best_region": 0.0,
+    "second_region": 0.0,
+    "multi_region_geometry": 0.0
+  },
+  "input": {
+    "format": "FITS",
+    "hdu": 0,
+    "extension": "PRIMARY",
+    "filter": "VIS",
+    "bunit": null,
+    "shape_yx": [
+      166,
+      167
+    ],
+    "stretch": "arcsinh",
+    "q": 100,
+    "clip_percentile": 99.85,
+    "flip_y_for_display": true
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "version": "curve-aware-visual-evidence-4",
+  "score": 74.608033975943,
+  "status": "exploratory_visual_only",
+  "center": [
+    51.71365921341648,
+    49.84076942839254
+  ],
+  "score_basis": "single_curve",
+  "residual_threshold": 0.07607517987603404,
+  "pair_agreement": 0.0,
+  "radial_reference_radius_px": 10.467763146921094,
+  "radial_excluded_count": 2,
+  "artifact_lines": [],
+  "regions": [
+    {
+      "shape": "Ring-like",
+      "centroid_x": 46.20634920634921,
+      "centroid_y": 48.595238095238095,
+      "radius_px": 10.467763146921094,
+      "angular_span_deg": 308.1945040765373,
+      "angular_coverage_deg": 320.0,
+      "contiguous_coverage_deg": 320.0,
+      "tangential_alignment": 0.9566241529846916,
+      "elongation": 1.210778173146861,
+      "radial_cv": 0.10185165123662371,
+      "contrast_ratio": 1.871993772991816,
+      "component_score": 0.7853477260625579,
+      "region_contribution_points": 74.608033975943
+    }
+  ],
+  "contributions": {
+    "best_region": 74.608033975943,
+    "second_region": 0.0,
+    "multi_region_geometry": 0.0
+  },
+  "input": {
+    "format": "FITS",
+    "hdu": 0,
+    "extension": "PRIMARY",
+    "filter": "VIS",
+    "bunit": null,
+    "shape_yx": [
+      101,
+      102
+    ],
+    "stretch": "arcsinh",
+    "q": 100,
+    "clip_percentile": 99.85,
+    "flip_y_for_display": true
+  }
+}
