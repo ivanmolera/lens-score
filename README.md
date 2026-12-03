@@ -49,6 +49,20 @@ distance, in pixels, from that center to the pixels in region 1
 (`regions[0].radius_px` in the JSON report). It is a visual guide, not an
 estimate of the Einstein radius.
 
+## How the masks are produced
+
+1. Normalize the grayscale contrast and estimate the object center from a
+   smoothed image, favoring bright pixels near the center of the cutout.
+2. Subtract a Gaussian-smoothed copy from the image. Keep positive residuals
+   in an annulus around the estimated center and threshold them using the
+   residual distribution. Close small gaps with a morphological operation.
+3. Use Canny edge detection and a Hough transform to find long, bright lines
+   supported by the image border. Mark their pixels in `artifacts.png` and
+   remove them from the candidate mask, saved as `segmentation.png`.
+4. Group the remaining pixels into 8-connected regions. Measure their
+   geometry and contrast, then filter and rank them. Save the pixels of the
+   retained regions in `regions.png`.
+
 ## Examples
 
 The JPEGs come from the [Euclid Q1 visual morphology release](https://zenodo.org/records/15106473)
@@ -69,11 +83,6 @@ are recorded in [fits_provenance.json](examples/fits_provenance.json).
 The labels describe the detector output; they do not confirm gravitational
 lensing.
 
-This work has made use of the Quick Release (Q1) data from the Euclid mission
-of the European Space Agency (ESA). See the [Q1 release paper](https://doi.org/10.1051/0004-6361/202554610)
-and the IRSA data records for the [MER mosaics](https://doi.org/10.26131/IRSA601)
-and the [MER catalogue](https://doi.org/10.26131/IRSA602).
-
 ## Code structure
 
 `score_cutout.py` is the command-line entry point. It calls three components:
@@ -89,6 +98,11 @@ available for Python callers. Run all offline tests with
 `python -m unittest discover -s tests`.
 
 ## Download a FITS by object ID
+
+This work has made use of the Quick Release (Q1) data from the Euclid mission
+of the European Space Agency (ESA). See the [Q1 release paper](https://doi.org/10.1051/0004-6361/202554610)
+and the IRSA data records for the [MER mosaics](https://doi.org/10.26131/IRSA601)
+and the [MER catalogue](https://doi.org/10.26131/IRSA602).
 
 ```bash
 python download_fits.py -535621262280129063 --size-arcsec 16 --out ring.fits
