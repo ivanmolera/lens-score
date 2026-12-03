@@ -73,10 +73,15 @@ To validate a local FITS without making a network request, call
 |---|---|
 | `score.json` | Score from 0 to 100, status, estimated center, region measurements and line segments in pixel coordinates. |
 | `input.png` | The 8-bit image passed to the detector, when FITS input can be prepared. |
-| `overlay.png` | Red: reported regions. Yellow: estimated center. Cyan: median radius of the first reported region. Orange: masked lines. |
+| `overlay.png` | Red: reported regions. Yellow: estimated center. Cyan: radius guide for region 1. Orange: masked lines. |
 | `segmentation.png` | White: candidate pixels after thresholding, morphological closing and line masking, before region filtering. |
 | `regions.png` | White: pixels in reported regions, including regions that contribute zero points. |
 | `artifacts.png` | White: pixels excluded by the local detector for long, bright lines. This is not the catalogue-wide filter in ESCOPE. |
+
+The cyan circle is centered on the yellow cross. Its radius is the median
+distance, in pixels, from that center to the pixels in region 1
+(`regions[0].radius_px` in the JSON report). It is a visual guide, not an
+estimate of the Einstein radius.
 
 ## Examples
 
@@ -93,9 +98,10 @@ are recorded in [fits_provenance.json](examples/fits_provenance.json).
 | Ring ([JPEG](examples/ring.jpg), [FITS](examples/ring.fits)) | `-535621262280129063` | 74.71 / 74.61 | One `Ring-like` region in both. |
 | Border line ([JPEG](examples/border-line.jpg), [FITS](examples/border-line.fits)) | `-584626836513332298` | 0.00 / 0.00 | Two line segments in the JPEG and one in the FITS; no retained regions in either. |
 
-The [side-by-side comparison](jpeg_fits_comparison.png) shows the annotated
-images and masks for both formats. These labels describe the detector output;
-they do not confirm gravitational lensing.
+![Side-by-side comparison of JPEG and FITS cutouts, annotated images, and masks](jpeg_fits_comparison.png)
+
+The labels describe the detector output; they do not confirm gravitational
+lensing.
 
 This work has made use of the Quick Release (Q1) data from the Euclid mission
 of the European Space Agency (ESA). See the [Q1 release paper](https://doi.org/10.1051/0004-6361/202554610)
