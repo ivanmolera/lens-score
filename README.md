@@ -74,9 +74,9 @@ To validate a local FITS without making a network request, call
 | `score.json` | Score from 0 to 100, status, estimated center, region measurements and line segments in pixel coordinates. |
 | `input.png` | The 8-bit image passed to the detector, when FITS input can be prepared. |
 | `overlay.png` | Red: reported regions. Yellow: estimated center. Cyan: radius guide for region 1. Orange: masked lines. |
-| `segmentation.png` | White: candidate pixels after thresholding, morphological closing and line masking, before region filtering. |
-| `regions.png` | White: pixels in reported regions, including regions that contribute zero points. |
-| `artifacts.png` | White: pixels excluded by the local detector for long, bright lines. This is not the catalogue-wide filter in ESCOPE. |
+| `segmentation.png` | Candidate pixels after thresholding, morphological closing and line masking, before region filtering. |
+| `regions.png` | Pixels in reported regions, including regions that contribute zero points. |
+| `artifacts.png` | Pixels excluded by the local detector for long, bright lines. |
 
 The cyan circle is centered on the yellow cross. Its radius is the median
 distance, in pixels, from that center to the pixels in region 1
