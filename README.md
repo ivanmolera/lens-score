@@ -51,17 +51,35 @@ estimate of the Einstein radius.
 
 ## How the masks are produced
 
-1. Normalize the grayscale contrast and estimate the object center from a
-   smoothed image, favoring bright pixels near the center of the cutout.
-2. Subtract a Gaussian-smoothed copy from the image. Keep positive residuals
-   in an annulus around the estimated center and threshold them using the
-   residual distribution. Close small gaps with a morphological operation.
-3. Use Canny edge detection and a Hough transform to find long, bright lines
-   supported by the image border. Mark their pixels in `artifacts.png` and
-   remove them from the candidate mask, saved as `segmentation.png`.
-4. Group the remaining pixels into 8-connected regions. Measure their
-   geometry and contrast, then filter and rank them. Save the pixels of the
-   retained regions in `regions.png`.
+1. **Normalize the image.** Convert to grayscale and scale the contrast between the 1st and 99.5th percentiles to `[0, 1]`.
+2. **Estimate the center.** Smooth the image, favor bright pixels near the cutout center, and refine the peak with a local brightness-weighted centroid.
+3. **Isolate residuals.** Subtract a Gaussian-smoothed copy and keep positive residuals in an annulus around the estimated center.
+4. **Build the candidate mask.** Threshold the annular residuals and close small gaps with a `3 x 3` elliptical kernel.
+5. **Remove straight-line artifacts.** Use Canny and Hough to find long, bright, border-supported lines. Save them in `artifacts.png` and the remaining candidate pixels in `segmentation.png`.
+6. **Measure the regions.** Group candidate pixels using 8-connectivity and measure each region's shape, geometry and contrast.
+7. **Save the reported regions.** Filter and rank the regions, then save up to six in `regions.png`.
+
+## How the region weights were learned
+
+1. **Keep the detector fixed.** An earlier detector measured five normalized features in up to six regions per Euclid Q1 VIS-only JPEG. Training changed the weights, not the masks.
+2. **Use labels at the cutout level.** Grades A and B were positive references, and `Unknown` objects were treated as *unlabeled*, not as non-lenses. Grade C was evaluated separately. Of the 4,416 sampled cutouts, 3,784 were evaluable; the fitting split used 172 A/B references and 1,518 unlabeled objects.
+3. **Fit and select the weights.** Fit five non-negative weights summing to one using [positive-unlabeled learning](https://proceedings.neurips.cc/paper_files/paper/2017/hash/7cce53cf90577442771720a370c3c723-Abstract.html). Select by validation average precision, then evaluate on a held-out test set.
+
+| Feature | Learned weight | What it measures |
+|---|---:|---|
+| Tangential alignment | 17% | How closely the region's major axis follows the tangent around the estimated center. |
+| Elongation | 9% | How much longer the region is along its major axis than across it. |
+| Angular span | 17% | How much of the angle around the center the region spans. |
+| Radial coherence | 19% | How consistently the region's pixels lie at a similar distance from the center. |
+| Residual contrast | 38% | How bright the region's mean residual is relative to the detection threshold. |
+
+Percentages are rounded for display only. The code uses the full-precision weights.
+
+## How regions contribute to the final score
+
+The current detector uses the learned weights for `Arc-like` and `Other` regions. It scores `Ring-like` regions separately using fixed weights: **35% angular coverage, 30% radial coherence, 20% residual contrast, and 15% angular continuity**.
+
+The final score takes the higher of two results: **up to 80 points** from the highest-scoring region, **15** from the second, and **5** for geometric agreement between arcs; or **up to 95 points** from the strongest arc or ring alone.
 
 ## Examples
 
